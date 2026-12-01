@@ -1,5 +1,5 @@
 #pragma once
-#include <deque>
+#include <queue>
 #include <iostream>
 #include "channel.h"
 #include "message.h"

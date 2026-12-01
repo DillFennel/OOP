@@ -1,13 +1,12 @@
+#pragma once
+
 #include <iostream>
-#include <queue>
-#include <string>
-#include "message.h"
-#include "channel.h"
+#include "receiveChannel.h"
 
 class Consumer {
-    Channel& channel;
+    ReceiveChannel& channel;
 public:
-    explicit Consumer(Channel& channel_) : channel(channel_) {}
+    explicit Consumer(ReceiveChannel& channel_) : channel(channel_) {}
 
     bool ProcessNext() {
         Message message(0, "");

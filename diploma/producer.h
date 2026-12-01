@@ -1,12 +1,11 @@
-#include <iostream>
-#include <queue>
-#include "message.h"
-#include "channel.h"
+#pragma once
+
+#include "sendChannel.h"
 
 class Producer {
-    Channel& channel;
+    SendChannel& channel;
 public:
-    explicit Producer(Channel& channel_) : channel(channel_) {}
+    explicit Producer(SendChannel& channel_) : channel(channel_) {}
 
     void Publish(const Message& message) {
         channel.publish(message);
