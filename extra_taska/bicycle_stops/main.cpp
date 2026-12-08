@@ -39,7 +39,6 @@ struct Plan {
     int deficit = 0;
 };
 
-// Алгоритм Флойд-Уоршелла для нахождения кратчайших путей
 void floyd_warshall(std::vector<std::vector<long long>>& distance,
                    std::vector<std::vector<int>>& next) {
     int n = distance.size();
