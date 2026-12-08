@@ -131,6 +131,7 @@ private:
     }
 };
 
+#ifndef BIKE_TESTS
 int main() {
     std::vector<Station> stations = {
         {10, 8, 4},
@@ -174,3 +175,4 @@ int main() {
 
     std::cout << "Общий оставшийся дефицит: " << plan.deficit << '\n';
 }
+#endif
