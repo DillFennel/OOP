@@ -39,67 +39,57 @@ struct Plan {
     int deficit = 0;
 };
 
+// Алгоритм Флойд-Уоршелла для нахождения кратчайших путей
+void floyd_warshall(std::vector<std::vector<long long>>& distance,
+                   std::vector<std::vector<int>>& next) {
+    int n = distance.size();
+    next.assign(n, std::vector<int>(n, -1));
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (distance[i][j] != -1) next[i][j] = j;
+        }
+    }
+
+    for (int k = 0; k < n; k++) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (distance[i][k] == -1 || distance[k][j] == -1) continue;
+                long long through = distance[i][k] + distance[k][j];
+                if (distance[i][j] == -1 || through < distance[i][j]) {
+                    distance[i][j] = through;
+                    next[i][j] = next[i][k];
+                }
+            }
+        }
+    }
+}
+
 class BikeManager {
-    std::vector<Station> stations;
-    std::vector<std::vector<long long>> roads;
+    const BikeNetwork& network;
 public:
-    BikeManager(const std::vector<Station>& stations_, const std::vector<std::vector<long long>>& roads_)
-        : stations(stations_), roads(roads_) {}
+    BikeManager(const BikeNetwork& network_) : network(network_) {}
 
     Plan calculate() const {
         Plan plan;
-        std::vector<Station> current_stations = stations;
-        std::vector<std::vector<long long>> distance = roads;
-        int n = stations.size();
-        std::vector<std::vector<int>> next(n, std::vector<int>(n, -1));
+        std::vector<Station> current_stations = network.get_stations();
+        std::vector<std::vector<long long>> distance = network.get_roads();
+        std::vector<std::vector<int>> next;
+        floyd_warshall(distance, next);
 
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (distance[i][j] != -1) next[i][j] = j;
-            }
-        }
-
-        for (int k = 0; k < n; k++) {
-            for (int i = 0; i < n; i++) {
-                for (int j = 0; j < n; j++) {
-                    if (distance[i][k] == -1 || distance[k][j] == -1) continue;
-                    long long through = distance[i][k] + distance[k][j];
-                    if (distance[i][j] == -1 || through < distance[i][j]) {
-                        distance[i][j] = through;
-                        next[i][j] = next[i][k];
-                    }
-                }
-            }
-        }
-
-        while (true) {
-            int from = -1;
-            int to = -1;
-            for (int i = 0; i < n; i++) {
-                if (current_stations[i].get_diff() <= 0) continue;
-                for (int j = 0; j < n; j++) {
-                    if (current_stations[j].get_diff() >= 0 || distance[i][j] == -1) continue;
-                    if (from == -1 || distance[i][j] < distance[from][to]) {
-                        from = i;
-                        to = j;
-                    }
-                }
-            }
-            if (from == -1) break;
-
-            int count = std::min(current_stations[from].get_diff(), -current_stations[to].get_diff());
+        int from = -1;
+        int to = -1;
+        while (find_nearest_pair(current_stations, distance, from, to)) {
+            int extra = current_stations[from].get_diff();
+            int needed = -current_stations[to].get_diff();
+            int count = std::min(extra, needed);
             current_stations[from].add_bikes(-count);
             current_stations[to].add_bikes(count);
 
             Transfer transfer;
             transfer.bikes = count;
             transfer.distance = distance[from][to];
-            transfer.route.push_back(from);
-            int current = from;
-            while (current != to) {
-                current = next[current][to];
-                transfer.route.push_back(current);
-            }
+            transfer.route = make_route(from, to, next);
             plan.transfers.push_back(transfer);
         }
 
@@ -107,6 +97,37 @@ public:
             if (station.get_diff() < 0) plan.deficit -= station.get_diff();
         }
         return plan;
+    }
+
+private:
+    bool find_nearest_pair(const std::vector<Station>& stations,
+                           const std::vector<std::vector<long long>>& distance,
+                           int& from, int& to) const {
+        from = -1;
+        to = -1;
+        int n = stations.size();
+        for (int i = 0; i < n; i++) {
+            if (stations[i].get_diff() <= 0) continue;
+            for (int j = 0; j < n; j++) {
+                if (stations[j].get_diff() >= 0 || distance[i][j] == -1) continue;
+                if (from == -1 || distance[i][j] < distance[from][to]) {
+                    from = i;
+                    to = j;
+                }
+            }
+        }
+        return from != -1;
+    }
+
+    std::vector<int> make_route(int from, int to,
+                                const std::vector<std::vector<int>>& next) const {
+        std::vector<int> route = {from};
+        int current = from;
+        while (current != to) {
+            current = next[current][to];
+            route.push_back(current);
+        }
+        return route;
     }
 };
 
@@ -126,7 +147,7 @@ int main() {
     };
 
     BikeNetwork network(stations, roads);
-    BikeManager manager(network.get_stations(), network.get_roads());
+    BikeManager manager(network);
     Plan plan = manager.calculate();
 
     int n = stations.size();
