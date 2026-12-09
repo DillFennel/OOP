@@ -2,8 +2,7 @@
 
 ## Условие
 
-Есть станции велопроката
-У каждой станции есть:
+Есть станции велопроката. У каждой станции есть:
 - текущее количество велосипедов
 - желаемый запас к утру.
 
@@ -45,7 +44,7 @@
 Также нужно уметь добавлять станции и дороги. При этом при удалении станции нужно удалять все дороги, которые выходят из нее и приходят в нее.
 
 Итого, получается класс BikeNetwork:
-- приватные поля%
+- приватные поля:
     - unordered_map<int, Station> stations
     - unordered_map<int, unordered_map<int, int>> roads
     - int next_id = 0 - номер следующей станции. При добавлении увеличивается; удаленные номера не используются повторно
@@ -98,6 +97,63 @@ BikeNetwork будет храниться внутри BikeManager и BikeManage
 - Station - хранит информацию о станции
 - BikeNetwork - хранит информацию о сети дорог
 - BikeManager - управляет передвижением велосипедов по сети дорог
+
+```mermaid
+classDiagram
+    class Station {
+        -int bikes
+        -int target
+        +get_bikes()
+        +get_target()
+        +get_diff()
+        +add_bikes(count)
+        +remove_bikes(count)
+        +move_bikes(to)
+    }
+
+    class BikeNetwork {
+        -stations
+        -roads
+        -int next_id
+        +add_station(bikes, target)
+        +remove_station(id)
+        +add_road(from, to, length)
+        +remove_road(from, to)
+        +move_bikes(from, to)
+        +get_station_ids()
+        +get_stations()
+        +get_roads()
+    }
+
+    class BikeManager {
+        -BikeNetwork network
+        -bool is_calculated
+        -Strategy strategy
+        -station_ids
+        -next
+        +calculate()
+        +get_routes()
+        +get_route(from, to)
+        +get_bikes_low()
+        +apply_routes()
+        +add_station(bikes, target)
+        +remove_station(id)
+        +add_road(from, to, length)
+        +remove_road(from, to)
+        -make_distances()
+        -find_nearest_pair()
+        -check_calculated()
+    }
+
+    class Strategy {
+        +routes
+        +int bikes_low
+    }
+
+    BikeManager "1" *-- "1" BikeNetwork : содержит сеть
+    BikeNetwork "1" *-- "0..*" Station : хранит станции
+    BikeManager "1" *-- "1" Strategy : хранит план
+```
 
 ## Тесты
 
