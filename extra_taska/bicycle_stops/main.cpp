@@ -110,37 +110,6 @@ struct Strategy {
     int bikes_low = 0; // Итоговый дефицит велосипедов
 };
 
-// Алгоритм Флойда-Уоршелла для нахождения кратчайших маршрутов между всеми станциями
-// Выбран вместо Дейкстры, так какалгоритм Дейкстры расчитывает для одной вершины, а данный - сразу до всех
-void floyd_warshall(std::vector<std::vector<long long>>& distance,
-                   std::vector<std::vector<int>>& next) {
-    int n = distance.size(); // Количество станций
-    /*
-    Заполняем матрицу next, где next[i][j] - следующая станция на пути из i в j
-    */
-    next.assign(n, std::vector<int>(n, -1)); // матрица n на n
-
-    // Это дистанции кратчайших путей из i в j
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            if (distance[i][j] != -1) next[i][j] = j;
-        }
-    }
-
-    for (int k = 0; k < n; k++) { // k - промежуточная станция
-        for (int i = 0; i < n; i++) { // i - станция откуда
-            for (int j = 0; j < n; j++) { // j - станция куда
-                if (distance[i][k] == -1 || distance[k][j] == -1) continue;
-                long long through = distance[i][k] + distance[k][j]; // Путь из i в j через промежуточную k
-                if (distance[i][j] == -1 || through < distance[i][j]) {
-                    distance[i][j] = through;
-                    next[i][j] = next[i][k];
-                }
-            }
-        }
-    }
-}
-
 // Менеджер управления сетью станций
 class BikeManager {
     BikeNetwork network;
@@ -155,7 +124,7 @@ public:
         station_ids = network.get_station_ids();
         BikeNetwork current = network;
         std::vector<std::vector<long long>> distance = make_distances();
-        floyd_warshall(distance, next);
+        floyd_warshall(distance);
 
         int from = -1;
         int to = -1;
@@ -238,6 +207,36 @@ public:
 private:
     void check_calculated() const {
         if (!is_calculated) throw std::logic_error("Сначала вызовите calculate()");
+    }
+
+    // Алгоритм Флойда-Уоршелла для нахождения кратчайших маршрутов между всеми станциями
+    // Выбран вместо Дейкстры, так какалгоритм Дейкстры расчитывает для одной вершины, а данный - сразу до всех
+    void floyd_warshall(std::vector<std::vector<long long>>& distance) {
+        int n = distance.size(); // Количество станций
+        /*
+        Заполняем матрицу next, где next[i][j] - следующая станция на пути из i в j
+        */
+        next.assign(n, std::vector<int>(n, -1)); // матрица n на n
+
+        // Это дистанции кратчайших путей из i в j
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (distance[i][j] != -1) next[i][j] = j;
+            }
+        }
+
+        for (int k = 0; k < n; k++) { // k - промежуточная станция
+            for (int i = 0; i < n; i++) { // i - станция откуда
+                for (int j = 0; j < n; j++) { // j - станция куда
+                    if (distance[i][k] == -1 || distance[k][j] == -1) continue;
+                    long long through = distance[i][k] + distance[k][j]; // Путь из i в j через промежуточную k
+                    if (distance[i][j] == -1 || through < distance[i][j]) {
+                        distance[i][j] = through;
+                        next[i][j] = next[i][k];
+                    }
+                }
+            }
+        }
     }
 
     std::vector<std::vector<long long>> make_distances() const {

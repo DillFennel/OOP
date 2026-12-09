@@ -89,6 +89,7 @@ BikeNetwork будет храниться внутри BikeManager и BikeManage
 - void add_road (int откуда, int куда, int длина) - добавить дорогу в BikeNetwork, сбросить is_calculated
 - void remove_station (int номер станции) - удалить станцию из BikeNetwork, сбросить is_calculated
 - void remove_road (int откуда, int куда) - удалить дорогу из BikeNetwork, сбросить is_calculated
+- floyd_warshall(distance) - приватный метод поиска кратчайших путей между всеми станциями, вызывается из calculate()
 
 После создания BikeManager все изменения исходной сети выполняются через него, чтобы не обходить сброс is_calculated. До calculate(), после изменения сети и после apply_routes() получение или применение плана вызывает std::logic_error: сначала нужно заново вызвать calculate().
 
@@ -141,6 +142,7 @@ classDiagram
         +add_road(from, to, length)
         +remove_road(from, to)
         -make_distances()
+        -floyd_warshall(distance)
         -find_nearest_pair()
         -check_calculated()
     }
