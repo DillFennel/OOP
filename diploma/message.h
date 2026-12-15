@@ -34,6 +34,7 @@ class WarningMessage : public Message {
     const std::vector<std::string> names = {"LOW", "MEDIUM", "HIGH"};
 public:
     WarningMessage(int id, const std::string& text, WarningLevel level_) : Message(id, text), level(level_) {}
+    WarningMessage(int id, const std::string& text) : Message(id, text), level(WarningLevel::LOW) {}
     std::string GetText() const override {
         return "WARN (" + names[level] + "): " + Message::GetText();
     }
